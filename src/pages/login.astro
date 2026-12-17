@@ -1,6 +1,5 @@
 ---
-import { Eye, EyeOff, Lock, Mail } from 'lucide-astro'
-import SanJuanLogo from '../frontend/components/ui/SanJuanLogo.astro'
+import { Eye, EyeOff, Lock, LogIn, User } from 'lucide-astro'
 import PwaManager from '../frontend/components/pwa/PwaManager.astro'
 import { verifySessionToken, SESSION_COOKIE_NAME } from '../backend/index'
 import '../frontend/styles/global.css'
@@ -14,10 +13,12 @@ if (existingSession) {
   }
   return Astro.redirect('/')
 }
+
+const currentYear = new Date().getFullYear()
 ---
 
 <!DOCTYPE html>
-<html lang="es" class="h-full bg-paper">
+<html lang="es" class="h-full bg-white">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -25,7 +26,7 @@ if (existingSession) {
 
     <!-- Metadatos y Manifiesto PWA -->
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#0b2240" />
+    <meta name="theme-color" content="#FF8C00" />
     <meta name="application-name" content="SCVehículos" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -35,95 +36,187 @@ if (existingSession) {
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
   </head>
-  <body class="h-full flex flex-col justify-center items-center p-4 bg-[#f4f7fb] text-ink antialiased">
-    <!-- Contenedor Principal Centrado -->
-    <div class="w-full max-w-md">
-      <!-- Tarjeta de Login -->
-      <div class="card overflow-hidden shadow-xl border border-line bg-white rounded-3xl p-8 sm:p-10">
-        <!-- Encabezado Institucional -->
-        <div class="flex flex-col items-center text-center mb-7">
-          <div class="mb-4">
-            <SanJuanLogo variant="dark" size="lg" showMinistry={true} />
-          </div>
-          <div class="mt-2 border-t border-line/60 pt-3 w-full">
-            <h1 class="font-display text-2xl font-bold tracking-tight text-navy">SCVehículos</h1>
-            <p class="text-xs font-semibold text-muted mt-1">Control de Parque Automotor y Movilidades</p>
+  <body class="h-full antialiased bg-white text-ink">
+    <div class="flex min-h-screen bg-white overflow-hidden font-sans">
+      <!-- Panel Izquierdo: Branding Institucional + Marca de Agua + Montañas -->
+      <div class="relative hidden lg:flex lg:w-[44%] bg-gradient-to-br from-[#FF9800] via-[#FF8C00] to-[#F07800] p-14 xl:p-16 flex-col justify-between overflow-hidden">
+        <!-- Marca de agua contenida a la derecha -->
+        <div class="pointer-events-none select-none absolute top-1/2 -right-[20%] -translate-y-1/2 w-[72%] opacity-[0.12] grayscale brightness-0 invert">
+          <img
+            src="/san-juan-gob-light-corto.png"
+            alt="Watermark Logo"
+            width="1400"
+            height="1400"
+            class="w-full h-auto max-w-none"
+          />
+        </div>
+
+        <!-- Luz suave ambiental -->
+        <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-white/10 blur-3xl"></div>
+
+        <!-- Silueta ilustrada de montañas (Cordillera de San Juan) -->
+        <img
+          src="/montanas-sanjuan.svg"
+          alt=""
+          aria-hidden="true"
+          class="pointer-events-none select-none absolute bottom-0 left-0 right-0 w-full h-64 xl:h-72 object-cover object-bottom"
+        />
+
+        <!-- Superior: Encabezado Institucional -->
+        <div class="relative z-10">
+          <div class="flex items-center gap-3">
+            <div class="h-9 w-[2.5px] bg-white/75 rounded-full"></div>
+            <div class="space-y-0.5">
+              <p class="text-white text-[11px] font-black uppercase tracking-[0.22em]">
+                Ministerio de Educación
+              </p>
+              <p class="text-white/80 text-[10px] font-bold uppercase tracking-[0.18em]">
+                Gobierno de San Juan
+              </p>
+            </div>
           </div>
         </div>
 
-        <!-- Alerta de Error -->
-        <div
-          id="login-error-alert"
-          class="hidden mb-5 rounded-xl bg-rose-50 border border-rose-200/80 p-3.5 text-xs font-semibold text-rose-800 transition"
-        ></div>
-
-        <!-- Formulario -->
-        <form id="login-form" class="space-y-4">
-          <!-- Campo: Email -->
-          <div>
-            <label for="email" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1.5">
-              Correo Institucional
-            </label>
-            <div class="relative">
-              <Mail size={17} class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                id="email"
-                name="email"
-                type="text"
-                inputmode="email"
-                required
-                autocomplete="username"
-                placeholder="usuario@sanjuan.edu.ar"
-                class="w-full rounded-xl border border-line bg-paper pl-10 pr-3.5 py-2.5 text-xs font-semibold text-navy outline-none focus:border-orangeGov focus:ring-2 focus:ring-orangeGov/15 transition"
-              />
-            </div>
+        <!-- Centro: Título Principal en una línea -->
+        <div class="relative z-10 space-y-5">
+          <div class="space-y-3">
+            <h1 class="text-white text-5xl xl:text-6xl font-black tracking-tight leading-none uppercase whitespace-nowrap">
+              SC <span class="text-orange-100/90">Vehículos</span>
+            </h1>
+            <div class="h-1.5 w-16 bg-white rounded-full"></div>
           </div>
+          <p class="text-white/95 text-lg xl:text-xl font-medium tracking-tight max-w-xs leading-snug">
+            Sistema de Control de Parque Automotor y Movilidades
+          </p>
+        </div>
 
-          <!-- Campo: Contraseña -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="password" class="block text-xs font-bold uppercase tracking-wider text-muted">
-                Contraseña
-              </label>
-            </div>
-            <div class="relative">
-              <Lock size={17} class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                autocomplete="current-password"
-                placeholder="••••••••"
-                class="w-full rounded-xl border border-line bg-paper pl-10 pr-10 py-2.5 text-xs font-semibold text-navy outline-none focus:border-orangeGov focus:ring-2 focus:ring-orangeGov/15 transition"
+        <!-- Inferior: Entorno Seguro -->
+        <div class="relative z-10 flex items-center gap-3.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-white/10 backdrop-blur-sm">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
               />
-              <button
-                type="button"
-                id="toggle-password"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-navy transition p-1"
-                aria-label="Mostrar contraseña"
-              >
-                <Eye size={17} id="icon-eye" />
-                <EyeOff size={17} id="icon-eye-off" class="hidden" />
-              </button>
-            </div>
+            </svg>
           </div>
-
-          <!-- Botón de Ingreso -->
-          <button
-            type="submit"
-            id="btn-login-submit"
-            class="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-orangeGov hover:bg-orange-700 py-3 px-4 text-xs font-bold text-white shadow-md shadow-orange-500/25 active:scale-[0.99] transition cursor-pointer"
-          >
-            <span id="btn-login-text">Ingresar al Sistema</span>
-          </button>
-        </form>
+          <div class="h-5 w-px bg-white/40"></div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/95">
+            Entorno Seguro · Acceso Institucional
+          </p>
+        </div>
       </div>
 
-      <!-- Footer inferior -->
-      <div class="text-center mt-6 text-[11px] font-semibold text-muted">
-        <p>Ministerio de Educación · Provincia de San Juan</p>
-        <p class="text-[10px] text-muted/80 mt-0.5">Dirección de Sistemas e Informática</p>
+      <!-- Panel Derecho: Formulario limpio -->
+      <div class="relative flex w-full items-center justify-center p-6 lg:w-[56%] bg-[#FAFAFB] overflow-hidden">
+        <div class="relative z-10 w-full max-w-md space-y-6">
+          <div class="text-center space-y-5">
+            <div class="flex justify-center">
+              <img
+                src="/LogosDireccionesME.png"
+                alt="San Juan Gobierno · Ministerio de Educación"
+                width="310"
+                height="92"
+                class="w-[260px] sm:w-[310px] h-auto opacity-95 hover:opacity-100 transition-opacity"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <h2 class="text-3xl font-black tracking-tight text-gray-900 uppercase leading-none">
+                Inicio de <span class="text-[#FF8C00]">Sesión</span>
+              </h2>
+              <p class="text-gray-500 text-xs font-medium leading-relaxed max-w-xs mx-auto">
+                Ingrese sus credenciales de acceso para gestionar la flota y movilidades del{' '}
+                <span class="text-gray-800 font-bold">Ministerio de Educación</span>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Tarjeta blanca flotante -->
+          <div class="bg-white rounded-[1.75rem] p-8 sm:p-9 shadow-[0_20px_55px_-15px_rgba(15,23,42,0.08)] border border-gray-100">
+            <!-- Alerta de Error -->
+            <div
+              id="login-error-alert"
+              class="hidden mb-5 rounded-xl bg-rose-50 border border-rose-200/80 p-3.5 text-xs font-semibold text-rose-800 transition"
+            ></div>
+
+            <!-- Formulario -->
+            <form id="login-form" class="space-y-5">
+              <!-- Campo: Usuario / Email -->
+              <div>
+                <label
+                  for="email"
+                  class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-gray-500 mb-2"
+                >
+                  <User size={13} class="text-gray-400" />
+                  <span>Nombre de Usuario</span>
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="text"
+                  inputmode="email"
+                  required
+                  autocomplete="username"
+                  placeholder="usuario@sanjuan.edu.ar"
+                  class="w-full rounded-xl border border-gray-200 bg-[#F8FAFC] px-4 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:border-[#FF8C00] focus:ring-2 focus:ring-[#FF8C00]/15 transition"
+                />
+              </div>
+
+              <!-- Campo: Contraseña -->
+              <div>
+                <label
+                  for="password"
+                  class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-gray-500 mb-2"
+                >
+                  <Lock size={13} class="text-gray-400" />
+                  <span>Contraseña</span>
+                </label>
+                <div class="relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="••••••••"
+                    class="w-full rounded-xl border border-gray-200 bg-[#F8FAFC] pl-4 pr-11 py-3 text-sm font-medium text-gray-900 placeholder:text-gray-400 outline-none focus:bg-white focus:border-[#FF8C00] focus:ring-2 focus:ring-[#FF8C00]/15 transition"
+                  />
+                  <button
+                    type="button"
+                    id="toggle-password"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 transition p-1 cursor-pointer"
+                    aria-label="Mostrar contraseña"
+                  >
+                    <Eye size={17} id="icon-eye" />
+                    <EyeOff size={17} id="icon-eye-off" class="hidden" />
+                  </button>
+                </div>
+              </div>
+
+              <!-- Botón de Ingreso -->
+              <button
+                type="submit"
+                id="btn-login-submit"
+                class="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF9800] to-[#F07800] hover:from-[#f58c00] hover:to-[#e06c00] py-3.5 px-4 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-lg shadow-[#FF8C00]/25 active:scale-[0.99] transition cursor-pointer disabled:opacity-60"
+              >
+                <LogIn size={16} />
+                <span id="btn-login-text">Entrar al Sistema</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Footer inferior con año automático -->
+          <div class="flex items-center justify-center gap-3 pt-1">
+            <div class="h-px w-10 bg-gray-200"></div>
+            <p class="text-[10.5px] font-semibold tracking-wide text-gray-400">
+              © {currentYear} Ministerio de Educación · San Juan
+            </p>
+            <div class="h-px w-10 bg-gray-200"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -200,7 +293,7 @@ if (existingSession) {
         } finally {
           if (btnSubmit && btnText) {
             btnSubmit.disabled = false
-            btnText.textContent = 'Ingresar al Sistema'
+            btnText.textContent = 'Entrar al Sistema'
           }
         }
       })
